@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -57,6 +57,54 @@ test('the plugin loads where its optional peers do not resolve', (t) => {
   assert.equal(seen.factory, true, 'the factory is what the entry mounts once a retried load succeeds')
   assert.equal(seen.schema, true, 'without schemastery there is no settings form, and nothing else asks for one')
   assert.equal(seen.enabled, true, 'the gateway runs on the defaults the cordis config does not override')
+})
+
+test('ESM loading finds Schemastery from the host or profile and falls back after host import fails', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pgw-esm-peer-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+
+  const realFactory = join(root, 'node_modules/@deepseek-ai/schemastery/lib/index.mjs')
+  const installPeer = (anchor: string, importBody = `export { default } from ${JSON.stringify(pathToFileURL(realFactory).href)}\n`) => {
+    const packageDir = join(anchor, 'node_modules/@deepseek-ai/schemastery')
+    const libDir = join(packageDir, 'lib')
+    mkdirSync(libDir, { recursive: true })
+    writeFileSync(join(packageDir, 'package.json'), JSON.stringify({
+      name: '@deepseek-ai/schemastery',
+      type: 'module',
+      exports: {
+        '.': { import: './lib/index.mjs', require: './lib/index.cjs' },
+        './package.json': './package.json',
+      },
+    }))
+    writeFileSync(join(libDir, 'index.cjs'), `const error = new Error('ERR_REQUIRE_ESM_RACE_CONDITION'); error.code = 'ERR_REQUIRE_ESM_RACE_CONDITION'; throw error\n`)
+    writeFileSync(join(libDir, 'index.mjs'), importBody)
+  }
+
+  const run = (name: string, install?: string) => {
+    const plugin = join(dir, name)
+    cpSync(join(root, 'src'), join(plugin, 'src'), { recursive: true })
+    const script = [
+      `const config = await import(${JSON.stringify(pathToFileURL(join(plugin, 'src/gateway/config.ts')).href)})`,
+      'console.log(JSON.stringify({ exists: config.Config !== undefined, composer: config.Config === undefined ? false : JSON.stringify(config.Config.toJSON()).includes("composer") }))',
+    ].join('\n')
+    const env = { ...process.env }
+    if (install === undefined) delete env.DSH_INSTALL_DIR
+    else env.DSH_INSTALL_DIR = install
+    return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: plugin, env, encoding: 'utf8', stdio: 'pipe' }).trim()) as { exists: boolean; composer: boolean }
+  }
+
+  const host = join(dir, 'host')
+  installPeer(host)
+  assert.deepEqual(run('host-only', host), { exists: true, composer: true }, 'a host-only ESM peer must register Config')
+
+  const profileOnly = join(dir, 'profile-only')
+  installPeer(profileOnly)
+  assert.deepEqual(run('profile-only'), { exists: true, composer: true }, 'a profile-only ESM peer must register Config when DSH_INSTALL_DIR is absent')
+
+  const profileFallback = join(dir, 'secondary')
+  installPeer(host, `throw new Error('host ESM entry rejected')\n`)
+  installPeer(profileFallback)
+  assert.deepEqual(run('secondary', host), { exists: true, composer: true }, 'a failed host ESM import must fall through to the profile peer')
 })
 
 test('a profile without a local peer exposes live settings from the DSH installation', async (t) => {

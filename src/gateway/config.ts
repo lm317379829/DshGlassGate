@@ -1,5 +1,7 @@
 import { createRequire } from 'node:module'
-import { isAbsolute, join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { dirname, isAbsolute, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 // type-only: the schema is built at load time from the host's own schemastery copy, so a host
 // without one loses the form instead of failing this module's import
@@ -228,18 +230,23 @@ type ConfigSchema = Schema<PrivacyGatewayConfig>
  * `Config` is then undefined, and the gateway runs on `defaults` and
  * cordis.patch.yml — a static import would fail this whole entry instead.
  */
-function loadSchemaFactory(): SchemaFactory | undefined {
+async function loadSchemaFactory(): Promise<SchemaFactory | undefined> {
   // The profile may have no copy of this optional peer (or be replacing it).
   // Prefer the installation's copy before Cordis snapshots the Config export.
   const install = process.env.DSH_INSTALL_DIR
   const anchors = install && isAbsolute(install) ? [join(install, 'package.json'), import.meta.url] : [import.meta.url]
   for (const anchor of anchors) {
     try {
-      const loaded = createRequire(anchor)('@deepseek-ai/schemastery') as { default?: unknown } | undefined
+      const require = createRequire(anchor)
+      const manifestPath = require.resolve('@deepseek-ai/schemastery/package.json')
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { exports?: { '.': { import?: string } } }
+      const importEntry = manifest.exports?.['.']?.import
+      if (typeof importEntry !== 'string') continue
+      const loaded = await import(pathToFileURL(join(dirname(manifestPath), importEntry)).href) as { default?: unknown }
       const factory = (loaded?.default ?? loaded) as SchemaFactory | undefined
       if (typeof factory?.object === 'function') return factory
     } catch {
-      // Standalone Node cannot open an Electron ASAR. Try normal peer resolution.
+      // Standalone Node cannot open an Electron ASAR, and a broken host copy must not block the profile copy.
     }
   }
   return undefined
@@ -316,7 +323,7 @@ function settingsSchema(Schema: SchemaFactory): ConfigSchema {
 }
 
 /** What the configuration page edits; absent on a host that does not resolve schemastery. */
-const schemaFactory = loadSchemaFactory()
+const schemaFactory = await loadSchemaFactory()
 export const Config: ConfigSchema | undefined = schemaFactory === undefined ? undefined : settingsSchema(schemaFactory)
 
 export type ResolvedConfig = Required<Omit<PrivacyGatewayConfig, 'showPanel' | 'excludeProviders' | 'intercept' | 'egressHosts' | 'egressPersonal' | 'egressNonJson' | 'composer' | 'secrets' | 'personal'>> & {
