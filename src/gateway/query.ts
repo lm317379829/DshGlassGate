@@ -18,7 +18,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { open, type FileHandle } from 'node:fs/promises'
 
-import { dayOf, decodeRecord, type LoadedRecord, type MaskRecord } from './records.ts'
+import { dayOf, decodeRecord, isDay, type LoadedRecord, type MaskRecord } from './records.ts'
 
 /** What the query narrows by. */
 export type QueryEvent = 'all' | 'anomalies' | 'unmapped' | 'exfil' | 'failed'
@@ -261,10 +261,6 @@ function atLeastOne(value: number | undefined, fallback: number): number {
 
 /** The events a query narrows by. */
 const EVENTS = new Set(['all', 'anomalies', 'unmapped', 'exfil', 'failed'])
-
-function isDay(value: unknown): value is string {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-}
 
 /** The label a row shows for where it came from. */
 function fromOf(row: { workspace?: string; title?: string; session?: string }): string {

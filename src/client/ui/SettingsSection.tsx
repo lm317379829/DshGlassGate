@@ -193,21 +193,22 @@ function SettingsView({ t, store, records, dictionary, update, gateway, clearGat
 
   /** One gateway field drawn with the page's own controls (GatewayField). */
   const gatewayRow = (key: FieldSpec['key']): ReactNode => {
-    if (gw === undefined || gwT === undefined) return null
+    if (gw === undefined || gwT === undefined || !gw.ready) return null
     return <GatewayField key={key} gwT={gwT} gw={gw} field={fieldFor(key)} />
   }
 
   // The record mode is one choice over two stored fields: the composer's
   // three-way mode and the gateway's on-disk switch. A hand-edited mismatch
   // is shown as the more conservative of the two and called out below.
-  const gatewayRecord = gw === undefined ? false : switchValue(gw.value('record'), true)
-  const recordMode = gw === undefined ? settings.records : mergedRecordMode(settings.records, gatewayRecord)
-  const recordMismatch = gw !== undefined && gatewayRecord !== (settings.records === 'persist')
+  const gatewayRecord = gw?.ready === true ? switchValue(gw.value('record'), true) : false
+  const recordMode = gw?.ready === true ? mergedRecordMode(settings.records, gatewayRecord) : settings.records
+  const recordMismatch = gw?.ready === true && gatewayRecord !== (settings.records === 'persist')
   // One choice, two stored fields. The gateway's write goes first because it
   // may ask for confirmation (turning recording off is a risky change): only
   // once it lands does the composer after it change too. A cancelled or failed
   // gateway write therefore leaves both layers as they were.
   const setRecordMode = (next: Settings['records']): void => {
+    if (gatewayOn && gw?.ready !== true) return
     if (gw === undefined) {
       patch({ records: next })
       return
@@ -229,6 +230,9 @@ function SettingsView({ t, store, records, dictionary, update, gateway, clearGat
   return (
     <div className="dshgb-set dshgb-scope">
       <div className="dshgb-set-grid">
+        {gatewayOn && gw?.ready !== true && gwT !== undefined && (
+          <p className="dshgb-set-foot pgw-cfg__desc" role="status">{gw.form === undefined ? gwT('cfg.unavailable') : gwT('cfg.loading')}</p>
+        )}
         {general && (
           <>
             <SettingsCard index={0}>
@@ -399,6 +403,7 @@ function SettingsView({ t, store, records, dictionary, update, gateway, clearGat
                     { value: 'session', label: t('settings.recordsSession') },
                     { value: 'persist', label: t('settings.recordsPersist') },
                   ]}
+                  disabled={gatewayOn && gw?.ready !== true}
                   onChange={(next) => setRecordMode(next as Settings['records'])}
                 />
               </div>

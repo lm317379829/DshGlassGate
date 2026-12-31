@@ -67,9 +67,9 @@ export function ConfigSection(props: { ctx: ClientCtx; t: T; form?: RowForm }): 
       return next
     })
   if (!cfg.form) return h('div', { className: 'pgw-empty' }, t('cfg.unavailable'))
-  // a form that is there but not ready (the settings service refused the value)
-  // shows defaults that are not the saved ones: say it is still being read
-  const loading = cfg.ready ? null : h('div', { className: 'pgw-cfg__desc', role: 'status' }, t('cfg.loading'))
+  // A form that is not ready has no confirmed values. Do not draw its defaults
+  // as if they were the saved settings while the mirror is still catching up.
+  if (!cfg.ready) return h('div', { className: 'pgw-cfg__desc', role: 'status' }, t('cfg.loading'))
   const shown = Object.fromEntries(FIELDS.map((f) => [f.key, cfg.value(f.key)]))
   const group = (g: GroupId): ReactNode => {
     const fields = FIELDS.filter((f) => f.group === g)
@@ -100,7 +100,6 @@ export function ConfigSection(props: { ctx: ClientCtx; t: T; form?: RowForm }): 
       // the row page carries its own heading; the inline section on the bundle page needs one
       props.form ? null : h('h3', { className: 'pgw-title' }, t('cfg.title')),
       cfg.failed ? h('div', { className: 'pgw-notice pgw-notice--error', role: 'alert' }, t('cfg.failed')) : null,
-      loading,
       h('div', { className: 'pgw-cfg__folds' }, GROUPS.map(group)),
       h('p', { className: 'pgw-cfg__desc pgw-cfg__foot' }, t('cfg.applies'), ' ', t('cfg.others')),
     ),

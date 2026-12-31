@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { isAbsolute, join } from 'node:path'
 
 // type-only: the schema is built at load time from the host's own schemastery copy, so a host
 // without one loses the form instead of failing this module's import
@@ -227,15 +228,22 @@ type ConfigSchema = Schema<PrivacyGatewayConfig>
  * `Config` is then undefined, and the gateway runs on `defaults` and
  * cordis.patch.yml — a static import would fail this whole entry instead.
  */
-const schemaFactory = ((): SchemaFactory | undefined => {
-  try {
-    const loaded = createRequire(import.meta.url)('@deepseek-ai/schemastery') as { default?: unknown } | undefined
-    const factory = (loaded?.default ?? loaded) as SchemaFactory | undefined
-    return typeof factory?.object === 'function' ? factory : undefined
-  } catch {
-    return undefined
+function loadSchemaFactory(): SchemaFactory | undefined {
+  // The profile may have no copy of this optional peer (or be replacing it).
+  // Prefer the installation's copy before Cordis snapshots the Config export.
+  const install = process.env.DSH_INSTALL_DIR
+  const anchors = install && isAbsolute(install) ? [join(install, 'package.json'), import.meta.url] : [import.meta.url]
+  for (const anchor of anchors) {
+    try {
+      const loaded = createRequire(anchor)('@deepseek-ai/schemastery') as { default?: unknown } | undefined
+      const factory = (loaded?.default ?? loaded) as SchemaFactory | undefined
+      if (typeof factory?.object === 'function') return factory
+    } catch {
+      // Standalone Node cannot open an Electron ASAR. Try normal peer resolution.
+    }
   }
-})()
+  return undefined
+}
 
 /** The configuration form; each field here also needs a `cfg.f.<key>` in both locales (test/fields.test.ts). */
 function settingsSchema(Schema: SchemaFactory): ConfigSchema {
@@ -308,6 +316,7 @@ function settingsSchema(Schema: SchemaFactory): ConfigSchema {
 }
 
 /** What the configuration page edits; absent on a host that does not resolve schemastery. */
+const schemaFactory = loadSchemaFactory()
 export const Config: ConfigSchema | undefined = schemaFactory === undefined ? undefined : settingsSchema(schemaFactory)
 
 export type ResolvedConfig = Required<Omit<PrivacyGatewayConfig, 'showPanel' | 'excludeProviders' | 'intercept' | 'egressHosts' | 'egressPersonal' | 'egressNonJson' | 'composer' | 'secrets' | 'personal'>> & {

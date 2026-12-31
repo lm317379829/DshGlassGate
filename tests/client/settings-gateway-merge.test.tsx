@@ -20,8 +20,8 @@ function fakeCtx(): ClientCtx {
   } as unknown as ClientCtx
 }
 
-function formWith(value: Record<string, unknown>): { form: RowForm; writes: FieldOp[][] } {
-  const state = { status: 'ready', value, revision: 1, writable: true }
+function formWith(value: Record<string, unknown>, status = 'ready', writable = true): { form: RowForm; writes: FieldOp[][] } {
+  const state = { status, value, revision: 1, writable }
   const writes: FieldOp[][] = []
   const form: RowForm = {
     get state() {
@@ -133,4 +133,38 @@ it('leaves the gateway controls out when no gateway binding is given', () => {
   // the shared controls still work without a gateway
   fireEvent.click(screen.getByLabelText('settings.enabled'))
   expect(store.get().enabled).toBe(false)
+})
+
+it('does not present gateway defaults or a writable merged record choice without a form', () => {
+  const store = createSettingsStore(null)
+  render(<SettingsSection part="records" t={t} store={store} gateway={{ ctx: fakeCtx(), t: gwT }} />)
+
+  expect(screen.getByRole('status').textContent).toBe('cfg.unavailable')
+  expect(screen.queryByText('cfg.f.restoreLog')).toBeNull()
+  const record = screen.getByRole('button', { name: 'settings.records' }) as HTMLButtonElement
+  expect(record.disabled).toBe(true)
+  fireEvent.click(record)
+  expect(screen.queryByRole('option', { name: 'settings.recordsSession' })).toBeNull()
+  expect(store.get().records).toBe('persist')
+})
+
+it('shows loading instead of gateway defaults while the settings form is pending', () => {
+  const store = createSettingsStore(null)
+  const { form } = formWith({ restoreLog: true, record: false }, 'loading')
+  render(<SettingsSection part="general" t={t} store={store} gateway={{ ctx: fakeCtx(), t: gwT, form }} />)
+
+  expect(screen.getByRole('status').textContent).toBe('cfg.loading')
+  expect(screen.queryByText('cfg.f.restoreLog')).toBeNull()
+})
+
+it('shows the confirmed gateway value but blocks a read-only form', () => {
+  const store = createSettingsStore(null)
+  const { form, writes } = formWith({ restoreLog: true, record: false }, 'ready', false)
+  render(<SettingsSection part="general" t={t} store={store} gateway={{ ctx: fakeCtx(), t: gwT, form }} />)
+
+  const restore = screen.getByLabelText('cfg.f.restoreLog') as HTMLInputElement
+  expect(restore.checked).toBe(true)
+  expect(restore.disabled).toBe(true)
+  fireEvent.click(restore)
+  expect(writes).toHaveLength(0)
 })

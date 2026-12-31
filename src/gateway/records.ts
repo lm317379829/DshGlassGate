@@ -465,6 +465,13 @@ export function dayOf(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+/** Whether `value` names a real calendar day, as the day files are named. */
+export function isDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const day = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value
+}
+
 const DAY_FILE = /^(\d{4}-\d{2}-\d{2})\.jsonl$/
 
 export interface StoreLogger {

@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 
 import type { Context } from '@deepseek-ai/cordis'
 
-import type { MaskRecord, Stats } from './records.ts'
+import { isDay, type MaskRecord, type Stats } from './records.ts'
 import type { OutboundSnapshot } from './outbound.ts'
 import { MAX_LIMIT, type QueryEvent, type QueryMode, type QueryReply } from './query.ts'
 
@@ -188,11 +188,6 @@ export function isSessionId(id: unknown): id is string {
 
 export function clampLimit(limit: unknown): number {
   return typeof limit === 'number' && Number.isFinite(limit) ? Math.min(200, Math.max(1, Math.floor(limit))) : 50
-}
-
-/** The days a query may name, as the day files are named. */
-function isDay(value: unknown): value is string {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 }
 
 /** The events a query narrows by. */

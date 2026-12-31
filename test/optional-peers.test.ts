@@ -47,7 +47,9 @@ test('the plugin loads where its optional peers do not resolve', (t) => {
     '  enabled: config.resolveConfig({}).enabled,',
     '}))',
   ].join('\n')
-  const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
+  const env = { ...process.env }
+  delete env.DSH_INSTALL_DIR
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: dir, env, encoding: 'utf8', stdio: 'pipe' })
   const seen = JSON.parse(out.trim()) as { protocol: boolean; retried: boolean; serviceClass: boolean; factory: boolean; schema: boolean; enabled: boolean }
   assert.equal(seen.protocol, false, `the copy must see no protocol; something above ${dir} provides it`)
   assert.equal(seen.retried, false, 'a failed load is not remembered as a failure, so the entry can ask again')
@@ -55,6 +57,25 @@ test('the plugin loads where its optional peers do not resolve', (t) => {
   assert.equal(seen.factory, true, 'the factory is what the entry mounts once a retried load succeeds')
   assert.equal(seen.schema, true, 'without schemastery there is no settings form, and nothing else asks for one')
   assert.equal(seen.enabled, true, 'the gateway runs on the defaults the cordis config does not override')
+})
+
+test('a profile without a local peer exposes live settings from the DSH installation', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pgw-host-peer-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  cpSync(join(root, 'src'), join(dir, 'src'), { recursive: true })
+  const previous = process.env.DSH_INSTALL_DIR
+  t.after(() => {
+    if (previous === undefined) delete process.env.DSH_INSTALL_DIR
+    else process.env.DSH_INSTALL_DIR = previous
+  })
+  // Only the installation (here the development tree) has Schemastery.
+  process.env.DSH_INSTALL_DIR = root
+  const { Config, live, resolveConfig } = await import(pathToFileURL(join(dir, 'src/gateway/config.ts')).href)
+  assert.ok(Config, 'DSH must receive the settings schema even when the profile lacks the peer')
+  const parsed = Config({ restoreLog: true, keepDays: 7, composer: { enabled: false } })
+  const { restoreLog, keepDays } = resolveConfig(parsed)
+  assert.deepEqual({ restoreLog, keepDays, composer: live(parsed.composer).enabled }, { restoreLog: true, keepDays: 7, composer: false })
+  assert.equal(typeof parsed.restoreLog.get, 'function', 'the form can edit restoreLog live')
 })
 
 /**

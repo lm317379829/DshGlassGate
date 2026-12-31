@@ -100,6 +100,10 @@ test('a page request names its snapshot and row, and the service hands it on unt
   assert.equal(parseMode({ mode: 'page', snapshotId: 's1-2', index: -1 }), undefined)
   assert.equal(parseMode({ mode: 'page', snapshotId: 's1-2', index: 0, limit: 0 }), undefined)
   assert.equal(parseMode({ mode: 'page', snapshotId: 's1-2', index: 0, limit: 201 }), undefined)
+  assert.equal(parseMode({ mode: 'start', from: '2026-02-29', to: '2026-03-01', event: 'all' }), undefined)
+  assert.deepEqual(parseMode({ mode: 'start', from: '2024-02-29', to: '2024-03-01', event: 'all' }), {
+    mode: 'start', from: '2024-02-29', to: '2024-03-01', event: 'all',
+  })
 
   // what the Remote method gets is what the card sent: no layer strips the new fields
   const ctx = new Context()
