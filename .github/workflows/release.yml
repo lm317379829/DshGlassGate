@@ -3,7 +3,7 @@ name: Release
 # 发布走 npm 的 Trusted Publishing（OIDC）：不使用 NPM_TOKEN，也不需要 OTP。
 # 前提是在 npmjs.com 的包设置里配了这个 workflow：
 #   Package → Settings → Trusted publishing → GitHub Actions
-#   organization/user = anwesc, repository = dsh-glassgate, workflow filename = release.yml
+#   organization/user = lm317379829, repository = DshGlassGate, workflow filename = release.yml
 #   并勾上 "Allow npm publish"（2026-09-03 之后创建的配置默认只允许 npm stage publish）
 # 发版：改 package.json 版本 + CHANGELOG，提交后打 annotated tag 并 push：
 #   git tag -a v1.0.1 -m "release v1.0.1" && git push origin v1.0.1

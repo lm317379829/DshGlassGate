@@ -6,11 +6,11 @@
   "author": "Seramys, xbzbing",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anwesc/dsh-glassgate.git"
+    "url": "git+https://github.com/lm317379829/DshGlassGate.git"
   },
-  "homepage": "https://github.com/anwesc/dsh-glassgate#readme",
+  "homepage": "https://github.com/lm317379829/DshGlassGate#readme",
   "bugs": {
-    "url": "https://github.com/anwesc/dsh-glassgate/issues"
+    "url": "https://github.com/lm317379829/DshGlassGate/issues"
   },
   "type": "module",
   "main": "lib/index.js",

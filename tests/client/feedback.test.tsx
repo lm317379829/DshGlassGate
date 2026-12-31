@@ -64,8 +64,8 @@ it('targets the YAML form field and the category template', () => {
 })
 
 it('files issues in this repository, not in the upstream glassbox one', () => {
-  expect(FEEDBACK_REPO).toBe('anwesc/dsh-glassgate')
-  expect(ISSUE_NEW_URL).toBe('https://github.com/anwesc/dsh-glassgate/issues/new')
+  expect(FEEDBACK_REPO).toBe('lm317379829/DshGlassGate')
+  expect(ISSUE_NEW_URL).toBe('https://github.com/lm317379829/DshGlassGate/issues/new')
   expect(buildIssueUrl('feature', 'x', 'y').startsWith(ISSUE_NEW_URL)).toBe(true)
 })
 
