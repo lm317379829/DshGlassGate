@@ -4,9 +4,9 @@
 
 ## 现状
 
-- **npm 状态**：上游已发布 `dsh-glassgate@1.0.7`；本次包含设置表单与日期校验修复的 1.0.8 代码位于 `https://github.com/lm317379829/DshGlassGate`，尚未发布到 npm，发布包名与所有权待确认。该仓库公开，带 `dsh-plugin` topic，`package.json` 有 `dsh.bundle.patch` 与 `engines.dsh`，`icon.png` 为 128×128 PNG。
-- **dshmarket 没有单独的「申请」入口。** 市场的插件目录来自精选列表 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)。上架 = 给那个仓库提一个 PR，只新增一个文件：`data/plugins/anwesc__dsh-glassgate.yml`。
-- **唯一剩余的前置条件：仓库创建满 1 天。** 仓库 `created_at` 是 2026-12-19T07:24:53Z（北京时间 15:24），所以最早在 **2026-12-20 15:24（北京时间）之后**再提。
+- **npm 状态**：上游保留 `dsh-glassgate@1.0.7`；本仓库以 `@lm317379829/dsh-glassgate@1.0.8` 发布，包含设置表单与日期校验修复。该仓库公开，带 `dsh-plugin` topic，`package.json` 有 `dsh.bundle.patch` 与 `engines.dsh`，`icon.png` 为 128×128 PNG。
+- **dshmarket 没有单独的「申请」入口。** 市场的插件目录来自精选列表 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)。上架 = 给那个仓库提一个 PR，只新增一个文件：`data/plugins/lm317379829__dsh-glassgate.yml`。
+- **仓库创建已满 1 天，可以提交上架 PR。**
 
 ## 收录用文案（一句话 + 功能点）
 
@@ -28,16 +28,16 @@
 
 ## 要新增的条目文件
 
-路径：`data/plugins/anwesc__dsh-glassgate.yml`
+路径：`data/plugins/lm317379829__dsh-glassgate.yml`
 
 ```yaml
-url: https://github.com/anwesc/dsh-glassgate
-name: anwesc/dsh-glassgate
+url: https://github.com/lm317379829/DshGlassGate
+name: lm317379829/DshGlassGate
 category: security
 description:
   en: Confirms each sensitive item in the composer before redaction, automatically redacts outbound requests, and restores only the gateway's own placeholders.
   zh: 发送前在输入框逐项确认并脱敏，出网前自动兜底脱敏，只还原网关自己写入的占位符。
-icon: https://raw.githubusercontent.com/anwesc/dsh-glassgate/main/icon.png
+icon: https://raw.githubusercontent.com/lm317379829/DshGlassGate/main/icon.png
 ```
 
 - `category: security` 是 contributing.md 列出的有效值之一，也最贴近插件的用途（隐私脱敏）。
@@ -47,7 +47,7 @@ icon: https://raw.githubusercontent.com/anwesc/dsh-glassgate/main/icon.png
 
 ## PR 文案
 
-标题：`Add anwesc/dsh-glassgate`
+标题：`Add lm317379829/DshGlassGate`
 
 正文：
 
@@ -58,8 +58,8 @@ It merges dsh-glassbox (composer-side, visible item-by-item redaction) and
 dsh-privacy-gateway (automatic outbound redaction with placeholder restore)
 into one bundle: one package, one config, one settings page.
 
-- npm: dsh-glassgate
-- repo: https://github.com/anwesc/dsh-glassgate
+- npm: @lm317379829/dsh-glassgate
+- repo: https://github.com/lm317379829/DshGlassGate
 - the two upstreams: https://github.com/Seramys/dsh-glassbox and
   https://github.com/xbzbing/dsh-privacy-gateway
 
@@ -83,6 +83,6 @@ What it does:
 | 已加 `dsh-plugin` topic | 已满足 |
 | `dsh.bundle` manifest | 已满足（`package.json` → `dsh.bundle.patch` = `./cordis.patch.yml`） |
 | 真实可用代码 | 已满足（vitest 261、网关测试 729 全过，CI 全绿，Ubuntu + Windows） |
-| npm 上有可安装的包 | 上游 `dsh-glassgate@1.0.7` 可安装；本次 1.0.8 尚未发布 |
+| npm 上有可安装的包 | `@lm317379829/dsh-glassgate@1.0.8` 发布后可安装；上游 `dsh-glassgate@1.0.7` 保留 |
 | 声明 `engines.dsh` | 已满足（`>=0.3.0-rc.4`，当前运行的 DSH 版本） |
 | 描述如实、分类合理 | 条目里已按实际功能写 |

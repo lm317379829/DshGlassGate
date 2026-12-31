@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { handleUpdate, UPDATE_APPLY_PATH, UPDATE_PATH, UPDATE_PROGRESS_PATH } from '../../src/host/routes.ts'
-import { compareVersions, isNewer, profileFromModuleUrl } from '../../src/host/update.ts'
+import { checkForUpdate, compareVersions, isNewer, profileFromModuleUrl, tarballUrl } from '../../src/host/update.ts'
 
 const HOST = { host: '127.0.0.1:3000' }
 
@@ -89,12 +89,48 @@ describe('version comparison', () => {
 })
 
 describe('profile resolution', () => {
-  it('reads the profile out of a real node_modules path', () => {
-    expect(profileFromModuleUrl('file:///C:/Users/ed/.dsh/profiles/desktop/node_modules/dsh-glassbox/lib/index.js')).toBe('desktop')
+  it('reads the profile out of a scoped node_modules path', () => {
+    expect(
+      profileFromModuleUrl('file:///C:/Users/ed/.dsh/profiles/desktop/node_modules/@lm317379829/dsh-glassgate/lib/index.js'),
+    ).toBe('desktop')
   })
 
   it('returns undefined for a repository checkout', () => {
-    expect(profileFromModuleUrl('file:///D:/DeepSeekHarness/dsh-glassbox/lib/index.js')).toBeUndefined()
+    expect(profileFromModuleUrl('file:///D:/DeepSeekHarness/DshGlassGate/lib/index.js')).toBeUndefined()
+  })
+})
+
+describe('npm package resolution', () => {
+  it('builds a scoped tarball URL with the unscoped basename', () => {
+    expect(tarballUrl('1.0.8')).toBe(
+      'https://registry.npmjs.org/@lm317379829/dsh-glassgate/-/dsh-glassgate-1.0.8.tgz',
+    )
+  })
+
+  it('checks the scoped package manifest', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/latest')) {
+        return new Response(JSON.stringify({ version: '9.9.9' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      return new Response(JSON.stringify({ time: { '9.9.9': new Date().toISOString() } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    vi.stubEnv('DSH_GLASSBOX_FAKE_CURRENT', '1.0.8')
+    try {
+      const info = await checkForUpdate({ force: true })
+      expect(info.latest).toBe('9.9.9')
+      expect(fetchMock.mock.calls[0]?.[0]).toBe('https://registry.npmjs.org/@lm317379829/dsh-glassgate/latest')
+    } finally {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
   })
 })
 

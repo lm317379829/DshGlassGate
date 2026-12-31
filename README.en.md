@@ -12,7 +12,7 @@ Built on two upstream projects: [dsh-glassbox](https://github.com/Seramys/dsh-gl
 ## Install
 
 ```bash
-dsh plugin --profile <profile> add dsh-glassgate
+dsh plugin --profile <profile> add @lm317379829/dsh-glassgate
 ```
 
 Restart DSH completely (on desktop, quit from the tray) after installing so the client bundle is loaded.

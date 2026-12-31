@@ -61,7 +61,7 @@ interface HostContextLike {
  * plugin lifecycle by name — dshq's probe is one — cannot find a fiber called
  * `root`, so the plugin looks like it never loaded. Every DSH plugin needs this.
  */
-export const name = 'dsh-glassgate'
+export const name = '@lm317379829/dsh-glassgate'
 
 /**
  * Cordis resolves a service off `ctx` only when the plugin declared it. The web

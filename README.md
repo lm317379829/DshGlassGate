@@ -12,7 +12,7 @@
 ## 安装
 
 ```bash
-dsh plugin --profile <profile> add dsh-glassgate
+dsh plugin --profile <profile> add @lm317379829/dsh-glassgate
 ```
 
 装好后完全重启 DSH（桌面端从托盘退出），让客户端 bundle 重新加载。

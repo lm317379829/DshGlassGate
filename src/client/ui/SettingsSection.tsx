@@ -498,7 +498,7 @@ function AboutSection({ t, update }: { t: Translator; update: UpdateController }
         </div>
         <div>
           <dt>{t('about.package')}</dt>
-          <dd><code>dsh-glassgate</code></dd>
+          <dd><code>@lm317379829/dsh-glassgate</code></dd>
         </div>
       </dl>
       {progress?.running === true && (

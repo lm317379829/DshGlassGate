@@ -70,9 +70,9 @@ jobs:
         run: |
           set -uo pipefail
           version="$(node -p "require('./package.json').version")"
-          if npm view "dsh-glassgate@$version" version >/dev/null 2>&1; then
+          if npm view "@lm317379829/dsh-glassgate@$version" version >/dev/null 2>&1; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "dsh-glassgate@$version 已存在，跳过发布"
+            echo "@lm317379829/dsh-glassgate@$version 已存在，跳过发布"
           fi
 
       - name: Publish

@@ -9,6 +9,6 @@
 # already-masked composer placeholders (【手机号】…) never do.
 - insert:
     - id: dsh-glassgate
-      name: 'dsh-glassgate'
+      name: '@lm317379829/dsh-glassgate'
       config:
         restoreLog: true

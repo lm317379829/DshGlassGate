@@ -47,11 +47,18 @@ test('a version tagged on another commit is elsewhere: the push did not bump it'
 })
 
 test('the release workflow publishes via Trusted Publishing and skips an already published version', () => {
-  assert.match(workflow, /npm view "dsh-glassgate@\$version" version/)
+  assert.match(workflow, /npm view "@lm317379829\/dsh-glassgate@\$version" version/)
   assert.ok(workflow.indexOf("steps.published.outputs.skip != 'true'") > 0, 'a present version turns the publish step off')
   assert.match(workflow, /id-token: write/)
   assert.match(workflow, /npm publish --access public/)
   assert.ok(!workflow.includes('secrets.NPM_TOKEN'), 'release authenticates through OIDC, not a stored npm token')
+})
+
+test('the built client bundle is registered under the package name', () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { name: string }
+  const bundle = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const escapedName = pkg.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  assert.match(bundle, new RegExp(`^window\\.__ModuleLoader__\\.load\\(\\{\\s*id:\\s*"${escapedName}",\\s*factory:`))
 })
 
 test('a missing release tag is allowed only before creating the tag', () => {

@@ -21,7 +21,7 @@ interface DetailProps {
   subject?: { kind?: string; pkg?: { name?: string } }
 }
 
-export const name = 'dsh-glassgate'
+export const name = '@lm317379829/dsh-glassgate'
 const inject = ['slots', 'locale', 'connection']
 
 /** Mounted by the merged client entry (src/client/index.ts). */

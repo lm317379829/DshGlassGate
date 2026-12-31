@@ -11,7 +11,7 @@
 import { defineConfig } from 'tsdown'
 
 /** Plugin id: the module-loader registration key and the patch row id. */
-const ID = 'dsh-glassgate'
+const ID = '@lm317379829/dsh-glassgate'
 
 /**
  * Specifiers that stay `require(...)` in the browser bundle: shell module-table

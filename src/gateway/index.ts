@@ -140,7 +140,7 @@ const zone = ((): string => {
   }
 })()
 
-export const name = 'dsh-glassgate'
+export const name = '@lm317379829/dsh-glassgate'
 
 /** The longest title or workspace name a record keeps, in characters (docs/adr/0020). */
 const NAME_CHARS = 200

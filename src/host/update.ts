@@ -1,15 +1,15 @@
 /**
- * Self-update for dsh-glassbox.
+ * Self-update for @lm317379829/dsh-glassgate.
  *
  * The plugin marketplace refreshes its catalogue on a nightly schedule, so a
  * release can sit invisible for a day. This module talks to npm directly
- * instead: one read of `registry.npmjs.org/dsh-glassbox/latest` answers "is
+ * instead: one read of `registry.npmjs.org/@lm317379829/dsh-glassgate/latest` answers "is
  * there a newer version", and one `dsh plugin add` installs it into the very
  * profile this copy was loaded from.
  *
  * ## Where the profile comes from
  *
- * A host half loaded from `<profile>/node_modules/dsh-glassbox/lib/index.js`
+ * A host half loaded from `<profile>/node_modules/@lm317379829/dsh-glassgate/lib/index.js`
  * knows its own profile by walking up its module URL — no environment variable,
  * no guessing. A development link (`link:D:/...`) does not look like a profile,
  * so the profile name falls back to `DSH_PROFILE`, then to `desktop`.
@@ -70,7 +70,8 @@ export interface UpdateProgress {
 }
 
 /** npm package name; also the id the host serves. */
-const PACKAGE = 'dsh-glassbox'
+export const PACKAGE = '@lm317379829/dsh-glassgate'
+const PACKAGE_BASENAME = PACKAGE.slice(PACKAGE.lastIndexOf('/') + 1)
 const REGISTRY = 'https://registry.npmjs.org'
 const CACHE_MS = 10 * 60 * 1000
 
@@ -86,12 +87,35 @@ function setProgress(patch: Partial<UpdateProgress>): void {
   progress = { ...progress, ...patch }
 }
 
+/** Walks from the running module to its package manifest, source or built. */
+function ownManifestPath(): string | undefined {
+  let dir: string
+  try {
+    dir = path.dirname(fileURLToPath(import.meta.url))
+  } catch {
+    return undefined
+  }
+  for (let depth = 0; depth < 5; depth++) {
+    const candidate = path.join(dir, 'package.json')
+    try {
+      const read = JSON.parse(readFileSync(candidate, 'utf8')) as { name?: unknown }
+      if (read.name === PACKAGE) return candidate
+    } catch {
+      // Keep walking; the manifest is a few levels above the entry point.
+    }
+    const parent = path.dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+  return undefined
+}
+
 /** Reads this package's version from the manifest next to `lib/`. */
 export function currentVersion(): string {
   if (process.env.DSH_GLASSBOX_FAKE_CURRENT) return process.env.DSH_GLASSBOX_FAKE_CURRENT
+  const manifest = ownManifestPath()
+  if (manifest === undefined) return '0.0.0'
   try {
-    const here = path.dirname(fileURLToPath(import.meta.url))
-    const manifest = path.join(here, '..', 'package.json')
     const read = JSON.parse(readFileSync(manifest, 'utf8')) as { version?: string }
     return typeof read.version === 'string' ? read.version : '0.0.0'
   } catch {
@@ -107,11 +131,12 @@ export function profileFromModuleUrl(moduleUrl: string = import.meta.url): strin
   } catch {
     return undefined
   }
-  // <profile>/node_modules/dsh-glassbox/lib/index.js
+  // <profile>/node_modules/@lm317379829/dsh-glassgate/lib/index.js
   const parts = dir.split(/[\\/]/)
   const at = parts.lastIndexOf('node_modules')
   if (at < 1) return undefined
-  if (parts[at + 1] !== PACKAGE) return undefined
+  const packageParts = PACKAGE.split('/')
+  if (parts.slice(at + 1, at + 1 + packageParts.length).join('/') !== PACKAGE) return undefined
   const profile = parts[at - 1]
   return profile === undefined || profile === '' ? undefined : profile
 }
@@ -147,6 +172,11 @@ export function compareVersions(a: string, b: string): number {
 
 export function isNewer(latest: string, current: string): boolean {
   return compareVersions(latest, current) > 0
+}
+
+/** Registry tarball URL: scoped packages keep only the basename in the file. */
+export function tarballUrl(version: string): string {
+  return `${REGISTRY}/${PACKAGE}/-/${PACKAGE_BASENAME}-${version}.tgz`
 }
 
 interface RegistryLatest {
@@ -274,12 +304,12 @@ export function findDshCli(execPath: string = process.execPath): string | undefi
 
 /** Streams the release tarball so the UI can show real percent and rate. */
 async function downloadTarball(version: string, onBytes: (received: number, total: number) => void): Promise<string> {
-  const response = await fetch(`${REGISTRY}/${PACKAGE}/-/${PACKAGE}-${version}.tgz`, { headers: { accept: 'application/octet-stream' } })
+  const response = await fetch(tarballUrl(version), { headers: { accept: 'application/octet-stream' } })
   if (!response.ok || response.body === null) throw new Error(`tarball HTTP ${response.status}`)
   const total = Number(response.headers.get('content-length') ?? '0')
-  const dir = path.join(tmpdir(), `dsh-glassbox-${version}`)
+  const dir = path.join(tmpdir(), `${PACKAGE_BASENAME}-${version}`)
   await mkdir(dir, { recursive: true })
-  const file = path.join(dir, `${PACKAGE}-${version}.tgz`)
+  const file = path.join(dir, `${PACKAGE_BASENAME}-${version}.tgz`)
   const chunks: Uint8Array[] = []
   let received = 0
   const reader = response.body.getReader()
@@ -444,16 +474,11 @@ export async function applyUpdate(info: UpdateInfo): Promise<ApplyUpdateResult> 
  * reported as done when the profile's own manifest says so.
  */
 export function readInstalledVersion(profile: string = profileName()): string | undefined {
-  const moduleUrl = import.meta.url
-  const root = profileFromModuleUrl(moduleUrl)
-  // A development link has no profile to read back; the running copy is the
-  // thing that would be replaced, so its manifest is the honest answer.
-  const manifest = root === undefined
-    ? path.join(path.dirname(fileURLToPath(moduleUrl)), '..', 'package.json')
-    : path.join(path.dirname(path.dirname(path.dirname(fileURLToPath(moduleUrl)))), 'package.json')
+  void profile
+  const manifest = ownManifestPath()
+  if (manifest === undefined) return undefined
   try {
     const read = JSON.parse(readFileSync(manifest, 'utf8')) as { version?: string }
-    void profile
     return typeof read.version === 'string' ? read.version : undefined
   } catch {
     return undefined
@@ -487,13 +512,17 @@ export function readDshVersion(moduleUrl: string = import.meta.url): string | un
   } catch {
     return undefined
   }
-  // <profile>/node_modules/dsh-glassbox/lib → <profile>/node_modules
-  const modules = path.dirname(path.dirname(dir))
-  const candidates = [
-    path.join(modules, '@deepseek-ai', 'dsh', 'package.json'),
-    path.join(modules, '@deepseek-ai', 'dsh-web-app', 'package.json'),
-    path.join(modules, '@deepseek-ai', 'dsh-base', 'package.json'),
-  ]
+  const candidates: string[] = []
+  for (;;) {
+    if (path.basename(dir) === 'node_modules') {
+      for (const pkg of ['@deepseek-ai/dsh', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-base']) {
+        candidates.push(path.join(dir, pkg, 'package.json'))
+      }
+    }
+    const parent = path.dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
   // The desktop app runs the host from inside its own bundle, and the profile
   // only carries the bundles it loads — not `@deepseek-ai/dsh` itself. The app
   // ships it in `resources/app.asar/dsh/node_modules`; Electron patches

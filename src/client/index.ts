@@ -24,7 +24,7 @@ import type { GatewayRecordLike } from '../shared/privacyRecord.ts'
 export const inject = ['slots', 'locale', 'connection']
 
 /** Plugin name as the client loader knows it (merged half of the gateway). */
-export const name = 'dsh-glassgate'
+export const name = '@lm317379829/dsh-glassgate'
 
 /** The composer dock slot the detection bar lives in. */
 const DOCK = 'conversation.input.dock'

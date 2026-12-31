@@ -248,6 +248,6 @@ it('survives a session log that throws while replaying', () => {
 it('exports the Cordis name the host labels its fiber with', () => {
   // Cordis falls back to 'root' without an exported `name`; a lifecycle probe
   // matching on names then never sees this plugin and reports it as not loaded.
-  expect(name).toBe('dsh-glassgate')
+  expect(name).toBe('@lm317379829/dsh-glassgate')
   expect(inject).toEqual(['webServer', 'sessions'])
 })
