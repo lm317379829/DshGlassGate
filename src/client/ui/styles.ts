@@ -1813,6 +1813,8 @@ body[data-ds-dark-theme] .dshgb-page-card::after {
   transition: background 0.15s var(--dshgb-ease), color 0.15s var(--dshgb-ease), border-color 0.15s var(--dshgb-ease);
 }
 .dshgb-page-filter:hover { color: var(--dshgb-ink); border-color: var(--dshgb-muted); }
+.dshgb-page-filters .dshgb-page-filter:focus:not(:focus-visible) { outline: none; }
+.dshgb-page-filters .dshgb-page-filter:focus-visible { outline: 2px solid var(--dshgb-accent); outline-offset: 1px; }
 .dshgb-page-filter[data-active="true"] {
   background: var(--dshgb-accent);
   border-color: var(--dshgb-accent);

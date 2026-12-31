@@ -5,8 +5,12 @@ import { createRecordStore } from '../../src/client/store/records.ts'
 import { createSeamClient } from '../../src/client/store/seams.ts'
 import { createSettingsStore } from '../../src/client/store/settings.ts'
 import { GlassboxPage } from '../../src/client/ui/GlassboxPage.tsx'
+import { GLASSBOX_CSS } from '../../src/client/ui/styles.ts'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  document.querySelector('style[data-focus-test]')?.remove()
+})
 
 const t = (key: string): string => key
 
@@ -50,6 +54,33 @@ it('filters records by category', () => {
   fireEvent.click(screen.getByRole('tab', { name: /page.tab.records/ }))
   fireEvent.click(screen.getByRole('button', { name: 'category.phone' }))
   expect(screen.getByText('138****8001')).toBeTruthy()
+})
+
+it('keeps record filters keyboard-focusable and defines their focus styles', () => {
+  mountPage()
+  fireEvent.click(screen.getByRole('tab', { name: /page.tab.records/ }))
+  const filter = screen.getByRole('button', { name: 'category.phone' })
+  expect(filter.tagName).toBe('BUTTON')
+  filter.focus()
+  expect(document.activeElement).toBe(filter)
+
+  const style = document.createElement('style')
+  style.dataset.focusTest = 'true'
+  style.textContent = GLASSBOX_CSS
+  document.head.append(style)
+  const rules = [...(style.sheet?.cssRules ?? [])]
+  const declarationFor = (selector: string): CSSStyleDeclaration => {
+    const rule = rules.find((candidate) => candidate instanceof CSSStyleRule && candidate.selectorText === selector)
+    expect(rule, `CSS rule ${selector} exists`).toBeInstanceOf(CSSStyleRule)
+    return (rule as CSSStyleRule).style
+  }
+
+  expect(declarationFor('.dshgb-page-filters .dshgb-page-filter:focus:not(:focus-visible)').getPropertyValue('outline-style')).toBe('none')
+  expect(declarationFor('.dshgb-page-filters .dshgb-page-filter:focus-visible').outline).toBe('2px solid var(--dshgb-accent)')
+  expect(declarationFor('.dshgb-page-filters .dshgb-page-filter:focus-visible').outlineOffset).toBe('1px')
+  expect(rules.some((rule) => rule instanceof CSSStyleRule && rule.selectorText === '.dshgb-page-filter:focus:not(:focus-visible)')).toBe(false)
+  expect(rules.some((rule) => rule instanceof CSSStyleRule && rule.selectorText === '.dshgb-page-filter:focus-visible')).toBe(false)
+  style.remove()
 })
 
 it('keeps the page up without a session id and says which scope is shown', () => {
