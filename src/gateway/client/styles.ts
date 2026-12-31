@@ -118,8 +118,16 @@ const CSS = `
 .pgw-ctx__text{flex:1 1 auto;min-width:0;font-size:12px;line-height:18px;letter-spacing:0;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
 .pgw-ctx__mark{margin:0 1px;padding:0 2px;font-size:11px;border-radius:3px;background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 16%,transparent);color:var(--dsw-alias-label-primary)}
 .pgw-recs-block{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.pgw-recs__head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pgw-recs__head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;container:pgw-records / inline-size}
 .pgw-recs__controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+/* The host indicator assumes equal, single-row tracks; paint the active tab instead when they wrap. */
+@container pgw-records (max-width:430px){
+  .pgw-recs__controls{min-width:0;max-width:100%}
+  .pgw-recs__controls [role=tablist]{box-sizing:border-box;display:flex;flex-wrap:wrap;max-width:100%;gap:4px}
+  .pgw-recs__controls [role=tablist]>[aria-hidden=true]{display:none}
+  .pgw-recs__controls [role=tablist]>[role=tab]{padding-inline:10px;min-height:36px;height:auto}
+  .pgw-recs__controls [role=tablist]>[role=tab][aria-selected=true]{background:var(--dsw-alias-bg-layer-1);box-shadow:var(--dsw-elevation-soft)}
+}
 .pgw-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;margin-top:4px}
 .pgw-pager__at{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
 .pgw-pager__size{display:inline-flex;align-items:center;gap:2px;padding:0;border:none;background:none;font:inherit;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);cursor:pointer}
