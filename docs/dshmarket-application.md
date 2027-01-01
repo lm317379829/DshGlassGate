@@ -4,7 +4,7 @@
 
 ## 现状
 
-- **npm 状态**：上游保留 `dsh-glassgate@1.0.7`；本仓库以 `@lm317379829/dsh-glassgate@1.0.8` 发布，包含设置表单与日期校验修复。该仓库公开，带 `dsh-plugin` topic，`package.json` 有 `dsh.bundle.patch` 与 `engines.dsh`，`icon.png` 为 128×128 PNG。
+- **npm 状态**：fork 以 `@lm317379829/dsh-glassgate@1.0.12` 发布；上游 `dsh-glassgate@1.0.8` 包含图片输入标记与拦截、toolGuard 放行 host、词条变体归一、隐私页改版及日期校验。该仓库公开，带 `dsh-plugin` topic，`package.json` 有 `dsh.bundle.patch` 与 `engines.dsh`，`icon.png` 为 128×128 PNG。
 - **dshmarket 没有单独的「申请」入口。** 市场的插件目录来自精选列表 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)。上架 = 给那个仓库提一个 PR，只新增一个文件：`data/plugins/lm317379829__dsh-glassgate.yml`。
 - **仓库创建已满 1 天，可以提交上架 PR。**
 
@@ -83,6 +83,6 @@ What it does:
 | 已加 `dsh-plugin` topic | 已满足 |
 | `dsh.bundle` manifest | 已满足（`package.json` → `dsh.bundle.patch` = `./cordis.patch.yml`） |
 | 真实可用代码 | 已满足（vitest 261、网关测试 729 全过，CI 全绿，Ubuntu + Windows） |
-| npm 上有可安装的包 | `@lm317379829/dsh-glassgate@1.0.8` 发布后可安装；上游 `dsh-glassgate@1.0.7` 保留 |
+| npm 上有可安装的包 | 已满足（`@lm317379829/dsh-glassgate@1.0.12`） |
 | 声明 `engines.dsh` | 已满足（`>=0.3.0-rc.4`，当前运行的 DSH 版本） |
 | 描述如实、分类合理 | 条目里已按实际功能写 |

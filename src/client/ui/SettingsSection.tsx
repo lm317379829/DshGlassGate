@@ -340,6 +340,7 @@ function SettingsView({ t, store, records, dictionary, update, gateway, clearGat
                   {gatewayRow('maskKeys')}
                   {gatewayRow('restoreLog')}
                   {gatewayRow('toolGuard')}
+                  {gatewayRow('images')}
                 </div>
               )}
             </SettingsCard>
