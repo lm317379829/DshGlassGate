@@ -14,7 +14,7 @@ import { ShieldBadge } from './ui/ShieldBadge.tsx'
 import { ensureStyles, removeStyles } from './ui/styles.ts'
 import { applyGatewayClient } from '../gateway/client/index.ts'
 import { GatewayPanel } from '../gateway/client/GatewayPanel.ts'
-import { configForms, findNamespace } from '../gateway/client/panelConfig.ts'
+import { configForms, findNamespace, watchPanelRegistration } from '../gateway/client/panelConfig.ts'
 import { fetchOverview, resetData } from '../gateway/client/rpc.ts'
 import type { ClientCtx } from '../gateway/client/rpc.ts'
 import type { T as GatewayT } from '../gateway/client/locales.ts'
@@ -201,21 +201,23 @@ export function apply(ctx: ContextLike): void {
       { name: INPUT_RIGHT, id: 'glassbox-badge', order: 20 },
       (props: SessionSlotProps) => createElement(ShieldBadge, { ...props, t, store }),
     )))
-    disposers.push(ctx.slots.inject(CONVERSATION_VIEW, () => ctx.slots.register(
-      // A view tab: `id` is the tab identity, `label` its caption.
-      { name: CONVERSATION_VIEW, id: 'glassbox-privacy', order: 60, label: () => t('privacy.tab') },
-      (props: SessionSlotProps) => createElement(PrivacyView, {
-        ...props,
-        t,
-        records,
-        seams,
-        store,
-        gatewayPanel: createElement(GatewayPanel, {
-          ctx: ctx as unknown as Parameters<typeof applyGatewayClient>[0],
-          ...(props.sessionId === undefined ? {} : { sessionId: props.sessionId }),
+    disposers.push(watchPanelRegistration(ctx as unknown as ClientCtx, () =>
+      ctx.slots.inject(CONVERSATION_VIEW, () => ctx.slots.register(
+        // A view tab: `id` is the tab identity, `label` its caption.
+        { name: CONVERSATION_VIEW, id: 'glassbox-privacy', order: 60, label: () => t('privacy.tab') },
+        (props: SessionSlotProps) => createElement(PrivacyView, {
+          ...props,
+          t,
+          records,
+          seams,
+          store,
+          gatewayPanel: createElement(GatewayPanel, {
+            ctx: ctx as unknown as Parameters<typeof applyGatewayClient>[0],
+            ...(props.sessionId === undefined ? {} : { sessionId: props.sessionId }),
+          }),
         }),
-      }),
-    )))
+      )),
+    ))
     // DSHG is the plugin's own page, beside DSHQ and DSHC: the sidebar lists
     // it and `main` renders the whole surface. The settings dialog no longer
     // carries a glassbox section — every control moved into the page.

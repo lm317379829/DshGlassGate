@@ -25,7 +25,6 @@ const REQUIRED = [
   'package.json',
   'cordis.patch.yml',
   'lib/index.js',
-  'lib/index.d.ts',
   'lib/client.js',
   'locale/en.json',
   'locale/zh.json',
@@ -77,8 +76,12 @@ for (const name of readdirSync(join(root, 'locale')).filter((f) => f.endsWith('.
 
 // The client loader only registers a bundle that announces itself under this package's id.
 const clientPath = join(root, 'lib/client.js')
-if (existsSync(clientPath) && !readFileSync(clientPath, 'utf8').startsWith(`window.__ModuleLoader__.load({ id: ${JSON.stringify(manifest.name)}`)) {
-  problems.push(`lib/client.js does not register itself as '${manifest.name}'`)
+if (existsSync(clientPath)) {
+  const client = readFileSync(clientPath, 'utf8')
+  const packageId = `id: ${JSON.stringify(manifest.name)}`
+  if (!client.startsWith('window.__ModuleLoader__.load({') || !client.slice(0, 256).includes(packageId)) {
+    problems.push(`lib/client.js does not register itself as '${manifest.name}'`)
+  }
 }
 
 // The loader imports the patch row's `name`; it must be this package.

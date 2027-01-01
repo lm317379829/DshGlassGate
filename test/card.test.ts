@@ -38,7 +38,7 @@ import {
 } from '../src/gateway/client/view.ts'
 import { PACKAGE } from '../src/gateway/client/ids.ts'
 import { en, zh } from '../src/gateway/client/locales.ts'
-import { DESCRIPTION_MARK, panelDecision, watchShowPanel, type ConfigForms } from '../src/gateway/client/panelConfig.ts'
+import { DESCRIPTION_MARK, panelDecision, watchPanelRegistration, watchShowPanel, type ConfigForms } from '../src/gateway/client/panelConfig.ts'
 import { call, failureText, type ClientCtx } from '../src/gateway/client/rpc.ts'
 import { createStore } from '../src/gateway/client/store.ts'
 import { Config, SHOW_PANEL_DESCRIPTION } from '../src/gateway/config.ts'
@@ -464,6 +464,33 @@ test('with a settings mirror, off needs the host and the mirror both', async () 
     assert.deepEqual(seen, [true, false])
     stop()
     assert.equal(listeners.size, 0)
+  } finally {
+    mock.timers.reset()
+  }
+})
+
+test('a privacy view registration follows showPanel and is cleaned up on stop', async () => {
+  mock.timers.enable({ apis: ['setInterval'] })
+  try {
+    let on = false
+    const registered: string[] = []
+    const unregistered: string[] = []
+    const stop = watchPanelRegistration(hostCtx(() => on), () => {
+      registered.push('glassbox-privacy')
+      return () => { unregistered.push('glassbox-privacy') }
+    }, createStore<ConfigForms | undefined>(undefined))
+    await settle()
+    assert.deepEqual(registered, [])
+    on = true
+    mock.timers.tick(60_000)
+    await settle()
+    assert.deepEqual(registered, ['glassbox-privacy'])
+    on = false
+    mock.timers.tick(60_000)
+    await settle()
+    assert.deepEqual(unregistered, ['glassbox-privacy'])
+    stop()
+    assert.deepEqual(unregistered, ['glassbox-privacy'])
   } finally {
     mock.timers.reset()
   }

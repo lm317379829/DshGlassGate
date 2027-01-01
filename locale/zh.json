@@ -2,6 +2,6 @@
   "meta": {
     "title": "玻璃网关",
     "description": "发送前逐项脱敏草稿，出网时自动兜底脱敏；共用一套类别与词典，统计卡可查脱敏记录与出站清单。",
-    "detail": "docs/details/DETAIL.md"
+    "detail": "docs/gateway/details/DETAIL.md"
   }
 }

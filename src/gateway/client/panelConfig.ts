@@ -206,3 +206,25 @@ export function watchShowPanel(ctx: ClientCtx, onChange: (on: boolean) => void, 
     }
   }
 }
+
+/** Registers a view only while the setting is enabled, and disposes it on off or stop. */
+export function watchPanelRegistration(
+  ctx: ClientCtx,
+  register: () => (() => void) | undefined,
+  forms: Store<ConfigForms | undefined> = configForms,
+): () => void {
+  let dispose: (() => void) | undefined
+  const stopWatch = watchShowPanel(ctx, (on) => {
+    if (on) {
+      if (dispose === undefined) dispose = register()
+      return
+    }
+    dispose?.()
+    dispose = undefined
+  }, forms)
+  return () => {
+    stopWatch()
+    dispose?.()
+    dispose = undefined
+  }
+}

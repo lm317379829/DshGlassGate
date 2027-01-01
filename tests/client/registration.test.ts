@@ -17,7 +17,7 @@ it('declares slots+locale and registers the composer dock once', () => {
   )
 })
 
-it('registers the DSHG sidebar entry and page, never a settings section', () => {
+it('registers the DSHG sidebar entry and page, and follows the host showPanel setting', async () => {
   const disposeDock = vi.fn()
   const disposeMain = vi.fn()
   const disposeRail = vi.fn()
@@ -41,9 +41,11 @@ it('registers the DSHG sidebar entry and page, never a settings section', () => 
   const ctx = {
     slots,
     locale: { register: vi.fn(() => disposeLocale), bind: () => (key: string) => key },
+    get: (key: string) => key === 'connection' ? { rpc: { call: async () => ({ ok: true, value: { active: true, showPanel: true, stats: { today: {}, week: {}, month: {} }, recent: [] } }) } } : undefined,
     effect: vi.fn((fn: () => (() => void) | void) => { unload = fn() as (() => void) | undefined }),
   }
   apply(ctx as never)
+  await new Promise((resolve) => setImmediate(resolve))
   expect(slots.inject).not.toHaveBeenCalledWith('settings.section', expect.any(Function))
   expect(slots.inject).toHaveBeenCalledWith('main', expect.any(Function))
   expect(slots.inject).toHaveBeenCalledWith('sidebar.panellist', expect.any(Function))

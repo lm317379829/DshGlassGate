@@ -2,6 +2,6 @@
   "meta": {
     "title": "Glassgate",
     "description": "Redacts the draft item by item before sending and catches outbound traffic automatically, with shared categories and dictionary, masking records and an outbound list on the stats card.",
-    "detail": "docs/details/DETAIL.en.md"
+    "detail": "docs/gateway/details/DETAIL.en.md"
   }
 }
